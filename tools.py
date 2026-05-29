@@ -79,9 +79,50 @@ def research_companies(sector: str, profile: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# TOOL 2 - ANALYSIS
+# ---------------------------------------------------------------------------
+def score_company(company_name: str, why_remote: str, profile: str) -> dict:
+    """Score how well ONE company matches the candidate (0-100).
+
+    Call this once per company returned by research_companies. It produces
+    a compatibility score and a short, honest justification.
+
+    Args:
+        company_name (str): The company name.
+        why_remote (str): Short note on why the company is remote-friendly.
+        profile (str): One-line summary of the candidate's background.
+
+    Returns:
+        dict: {"company": str, "score": int, "reason": str}
+    """
+    # Lightweight deterministic heuristic so the demo is reproducible and
+    # never hallucinates a number. Hermes reads the result and reasons on it.
+    text = f"{company_name} {why_remote}".lower()
+    profile_l = profile.lower()
+    score = 50  # neutral baseline
+
+    keywords = ["data", "analyst", "m&e", "humanitarian", "ngo",
+                "research", "africa", "remote", "kobo", "survey"]
+    for kw in keywords:
+        if kw in text:
+            score += 5
+        if kw in profile_l and kw in text:
+            score += 3  # overlap between profile and company is a strong signal
+
+    score = max(0, min(score, 100))  # clamp into 0-100
+    reason = (
+        f"{company_name} aligns on "
+        f"{sum(1 for kw in keywords if kw in text)} relevant signals "
+        f"(data/humanitarian/remote)."
+    )
+    return {"company": company_name, "score": score, "reason": reason}
+
+
+# ---------------------------------------------------------------------------
 # Tool registry: maps tool name -> callable. main.py uses this to dispatch
 # whatever Hermes decides to call.
 # ---------------------------------------------------------------------------
 TOOL_REGISTRY = {
     "research_companies": research_companies,
+    "score_company": score_company,
 }
