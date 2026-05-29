@@ -3,7 +3,7 @@ title: "I Built an AI Agent to Hunt Remote Jobs From Mali - Locally, For Free, W
 published: true
 description: "A multi-step Hermes Agent that researches companies, writes my LinkedIn outreach, and tracks every application - all running offline on a modest laptop in Nioro du Sahel."
 tags: hermes, agent, python, opensource
-cover_image: https://your-image-host/african-remote-job-hunter-cover.png
+cover_image: https://raw.githubusercontent.com/Kalifasenou/hermes_agentic_challenge/main/assets/african-remote-job-hunter-cover.jpg
 ---
 
 The power went out twice last night. This morning my agent still ran.

@@ -3,7 +3,7 @@ title: "I'm a Data Analyst in Mali. I Used an Open Source AI Agent to Hunt for R
 published: true
 description: "A personal, honest account of building a local Hermes Agent to hunt remote jobs from Nioro du Sahel, Mali - what worked, what failed, and why open-source AI matters beyond the code."
 tags: hermes, agent, ai, opensource
-cover_image: https://your-image-host/mali-open-source-agent-cover.png
+cover_image: https://raw.githubusercontent.com/Kalifasenou/hermes_agentic_challenge/main/assets/mali-open-source-agent-cover.png
 ---
 
 It's 7 AM in Nioro du Sahel, Mali. The power cut out twice last night. My internet is 4G and unpredictable. And I'm about to run an AI agent that will research companies, write me LinkedIn messages, and track my job applications - all locally, all free.
