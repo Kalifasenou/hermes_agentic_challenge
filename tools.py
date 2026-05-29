@@ -174,6 +174,48 @@ def generate_outreach(company_name: str, day: int, profile: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# TOOL 4 - TRACK
+# ---------------------------------------------------------------------------
+def save_application(company_name: str, score: int, assets: dict,
+                     day: int) -> dict:
+    """Save one company's outreach to the local JSON tracker.
+
+    Call this after generate_outreach. It stores the company, its score,
+    the generated assets, and a status of "pending". Idempotent on
+    (day, company): re-running updates the existing entry.
+
+    Args:
+        company_name (str): The company name.
+        score (int): Compatibility score from score_company.
+        assets (dict): Output of generate_outreach.
+        day (int): Current day in the challenge.
+
+    Returns:
+        dict: {"saved": True, "total_entries": int}
+    """
+    data = _load_tracker()
+    data["day"] = day
+
+    # Update in place if this company was already added today.
+    for entry in data["entries"]:
+        if entry["company"] == company_name and entry["day"] == day:
+            entry.update({"score": score, "assets": assets,
+                          "status": "pending"})
+            _save_tracker(data)
+            return {"saved": True, "total_entries": len(data["entries"])}
+
+    data["entries"].append({
+        "day": day,
+        "company": company_name,
+        "score": score,
+        "status": "pending",  # pending -> sent -> replied
+        "assets": assets,
+    })
+    _save_tracker(data)
+    return {"saved": True, "total_entries": len(data["entries"])}
+
+
+# ---------------------------------------------------------------------------
 # Tool registry: maps tool name -> callable. main.py uses this to dispatch
 # whatever Hermes decides to call.
 # ---------------------------------------------------------------------------
@@ -181,4 +223,5 @@ TOOL_REGISTRY = {
     "research_companies": research_companies,
     "score_company": score_company,
     "generate_outreach": generate_outreach,
+    "save_application": save_application,
 }
