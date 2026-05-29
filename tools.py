@@ -119,10 +119,66 @@ def score_company(company_name: str, why_remote: str, profile: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# TOOL 3 - GENERATE
+# ---------------------------------------------------------------------------
+def generate_outreach(company_name: str, day: int, profile: str) -> dict:
+    """Generate LinkedIn outreach assets for one company.
+
+    Produces three things: a connection note (<=280 chars), a personalized
+    pitch message (<=250 words), and a public LinkedIn post for "Day X/100".
+
+    Args:
+        company_name (str): The target company.
+        day (int): The current day in the 100-day challenge.
+        profile (str): One-line summary of the candidate's background.
+
+    Returns:
+        dict: {"connection_note": str, "pitch": str, "linkedin_post": str}
+    """
+    connection_note = (
+        f"Hi! I'm Kalifa, a data analyst from Mali (5+ yrs with "
+        f"KoboToolbox/ODK for NGOs). I admire {company_name}'s remote, "
+        f"data-driven work. Would love to connect."
+    )[:280]  # hard cap to respect LinkedIn's 300-char limit, keep margin
+
+    pitch = (
+        f"Hello,\n\n"
+        f"I'm Kalifa Senou, a data analyst and Python developer based in "
+        f"Mali. For 5+ years I've built data-collection systems for NGOs "
+        f"(Welthungerhilfe, LuxDev, the RGPH5 census) using KoboToolbox, "
+        f"ODK, Python and SPSS.\n\n"
+        f"I'm reaching out to {company_name} because your remote, "
+        f"data-for-impact mission matches exactly what I do every day. "
+        f"I can clean messy field data, design survey pipelines, and turn "
+        f"them into dashboards decision-makers actually use.\n\n"
+        f"I'd love 15 minutes to learn where your data team is headed. "
+        f"Thank you for your time.\n\nKalifa"
+    )
+
+    linkedin_post = (
+        f"Day {day}/100 of my remote-job challenge.\n\n"
+        f"Today my open-source AI agent researched {company_name} and "
+        f"helped me write a tailored pitch in minutes - all running "
+        f"locally from Nioro du Sahel, Mali, on a modest laptop.\n\n"
+        f"No $20/month API key. Just open weights and Python.\n\n"
+        f"The barrier to remote work isn't skill. It's method. "
+        f"I'm building mine in public.\n\n"
+        f"#RemoteWork #AI #OpenSource #DataAnalytics"
+    )
+
+    return {
+        "connection_note": connection_note,
+        "pitch": pitch,
+        "linkedin_post": linkedin_post,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Tool registry: maps tool name -> callable. main.py uses this to dispatch
 # whatever Hermes decides to call.
 # ---------------------------------------------------------------------------
 TOOL_REGISTRY = {
     "research_companies": research_companies,
     "score_company": score_company,
+    "generate_outreach": generate_outreach,
 }
