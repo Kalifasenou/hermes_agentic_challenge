@@ -15,6 +15,7 @@ Author: Kalifa SENOU - Nioro du Sahel / Bamako, Mali
 
 import json
 import os
+import re
 from datetime import date
 from typing import Any
 
@@ -216,6 +217,47 @@ def save_application(company_name: str, score: int, assets: dict,
 
 
 # ---------------------------------------------------------------------------
+# TOOL 5 - REPORT
+# ---------------------------------------------------------------------------
+def generate_report(day: int) -> dict:
+    """Build a Markdown summary of today's actions and write it to disk.
+
+    Call this LAST. It reads the tracker, filters entries for the given day,
+    sorts them by score, and writes report_day_<day>.md.
+
+    Args:
+        day (int): Current day in the challenge.
+
+    Returns:
+        dict: {"report_path": str, "companies_today": int}
+    """
+    data = _load_tracker()
+    today = sorted(
+        [e for e in data["entries"] if e["day"] == day],
+        key=lambda e: e["score"],
+        reverse=True,
+    )
+
+    lines = [f"# Remote Job Hunter - Report Day {day}/100",
+             f"_Generated on {date.today().isoformat()}_\n",
+             f"**Companies processed today:** {len(today)}\n",
+             "| Company | Score | Status |",
+             "|---|---|---|"]
+    for e in today:
+        lines.append(f"| {e['company']} | {e['score']} | {e['status']} |")
+
+    lines.append("\n## Action items\n")
+    for e in today:
+        note = e["assets"]["connection_note"]
+        lines.append(f"- [ ] Send connection to **{e['company']}**: \"{note}\"")
+
+    path = f"report_day_{day}.md"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    return {"report_path": path, "companies_today": len(today)}
+
+
+# ---------------------------------------------------------------------------
 # Tool registry: maps tool name -> callable. main.py uses this to dispatch
 # whatever Hermes decides to call.
 # ---------------------------------------------------------------------------
@@ -224,4 +266,5 @@ TOOL_REGISTRY = {
     "score_company": score_company,
     "generate_outreach": generate_outreach,
     "save_application": save_application,
+    "generate_report": generate_report,
 }
